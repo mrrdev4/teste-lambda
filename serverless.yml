@@ -1,0 +1,95 @@
+service: bolecode-batch-prepare
+useDotenv: true
+package:
+  patterns:
+    - "!./**"
+    - "lambda/**"
+    - "!batch/**"
+    - "!node_modules/**"
+    - "!.git/**"
+plugins:
+  - serverless-plugin-tracing
+  - serverless-plugin-resource-tagging
+provider:
+  name: aws
+  runtime: python3.11
+  region: us-east-2
+  architecture: x86_64
+  memorySize: 128
+  timeout: 30
+  logs:
+    httpApi: false
+    frameworkLambda: false
+  environment:
+    AWS_ACCOUNT: ${env:AWS_ACCOUNT}
+    AWS_ENABLE_XRAY: true
+    AWS_ENV: 'dev'
+    BATCH_JOB_QUEUE: "bolecode-batch-prepare-job-queue-dev"
+    BATCH_JOB_DEFINITION: "bolecode-batch-prepare-job-definition-dev"
+  stackTags:
+    name: "lambda-${self:service}-dev"
+functions:
+  cnabProcessor:
+    name: "${self:service}-dev"
+    handler: cnab_batch_trigger.lambda_handler
+    role: LambdaRole
+    tracing: true
+    maximumRetryAttempts: 1
+    reservedConcurrency: 10
+    disableLogs: false
+    events:
+      - s3:
+          bucket: bolecode-batch-dev
+          event: s3:ObjectCreated:*
+          existing: true
+          rules:
+            - prefix: arbor/to_process/
+            - suffix: .txt
+resources:
+  Resources:
+    # Lambda Role
+    LambdaRole:
+      Type: AWS::IAM::Role
+      Properties:
+        RoleName: "${self:service}-dev-${self:provider.region}"
+        AssumeRolePolicyDocument:
+          Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Principal:
+                Service:
+                  - lambda.amazonaws.com
+              Action: sts:AssumeRole
+        Policies:
+          - PolicyName: cnab-processor-policy
+            PolicyDocument:
+              Version: "2012-10-17"
+              Statement:
+                # KMS
+                - Effect: Allow
+                  Action:
+                    - kms:Decrypt
+                    - kms:GenerateDataKey
+                  Resource:
+                    - "arn:aws:kms:${self:provider.region}:*:*"
+                # CloudWatch Logs
+                - Effect: Allow
+                  Action:
+                    - logs:CreateLogGroup
+                    - logs:CreateLogStream
+                    - logs:PutLogEvents
+                  Resource: "arn:aws:logs:${self:provider.region}:*:log-group:/aws/lambda/${self:service}-dev:*"
+                # X-Ray Tracing
+                - Effect: Allow
+                  Action:
+                    - xray:PutTraceSegments
+                    - xray:PutTelemetryRecords
+                  Resource: "*"
+                # AWS Batch
+                - Effect: Allow
+                  Action:
+                    - batch:SubmitJob
+                    - batch:DescribeJobs
+                    - batch:DescribeJobQueues
+                    - batch:DescribeJobDefinitions
+                  Resource: "*"

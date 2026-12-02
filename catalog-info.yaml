@@ -1,0 +1,20 @@
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: "hub-bolecode-batch-prepare"
+  description: API Python com suporte a health check, Swagger, tracing e logs ECS.
+  tags:
+    - api
+    - python
+    - observability
+    - ecs-logs
+  annotations:
+    github.com/project-slug: V-tal/enterprise-orchestration-privado-api-hub-bolecode-batch-prepare
+    backstage.io/kubernetes-id: "hub-bolecode-batch-prepare"
+    backstage.io/kubernetes-namespace: hub-bolecode-batch-prepare
+spec:
+  type: openapi
+  lifecycle: production
+  owner: group:tecto-dc/github_operacoes
+  system: enterprise
+  definition: vazio

@@ -1,0 +1,42 @@
+{
+  "name": "@hub/bolecode-batch-prepare",
+  "version": "1.0.0",
+  "description": "CNAB Batch Processing with AWS Lambda and Batch",
+  "main": "lambda/cnab_batch_trigger.py",
+  "files": [
+    "lambda/**"
+  ],
+  "license": "MIT",
+  "scripts": {
+    "setup": "npm install -g serverless",
+    "install:deps": "npm install --ignore-scripts",
+    "venv:create": "python3 -m venv venv || python -m venv venv",
+    "venv:activate": "echo 'Unix: source venv/bin/activate | Windows: venv\\Scripts\\activate.bat'",
+    "install:python": "python3 -m venv venv 2>/dev/null || python -m venv venv 2>nul || echo 'venv exists' && npm run activate-and-install",
+    "activate-and-install": "cross-env-shell \"source venv/bin/activate || venv\\\\Scripts\\\\activate.bat\" \"pip install -r requirements.txt\"",
+    "postinstall": "npm run install:python",
+    "clear": "cross-env-shell \"rm -rf .serverless htmlcov .pytest_cache venv || rmdir /s /q .serverless htmlcov .pytest_cache venv 2>nul\" \"find . -name '*.pyc' -delete || del /s /q *.pyc 2>nul\"",
+    "python-cmd": "cross-env-shell \"source venv/bin/activate || venv\\\\Scripts\\\\activate.bat\"",
+    "lint:python": "cross-env-shell \"source venv/bin/activate || venv\\\\Scripts\\\\activate.bat\" \"python -m py_compile lambda/cnab_batch_trigger.py batch/cnab_batch_process.py batch/cnab_generator.py\"",
+    "test": "cross-env-shell \"source venv/bin/activate || venv\\\\Scripts\\\\activate.bat\" \"python -m pytest tests/ -v\"",
+    "test:watch": "cross-env-shell \"source venv/bin/activate || venv\\\\Scripts\\\\activate.bat\" \"python -m pytest tests/ -v --tb=short -f\"",
+    "test:coverage": "cross-env-shell \"source venv/bin/activate || venv\\\\Scripts\\\\activate.bat\" \"python -m pytest tests/ --cov=lambda --cov=batch --cov-report=term-missing --cov-report=html\"",
+    "test:coverage-fail": "cross-env-shell \"source venv/bin/activate || venv\\\\Scripts\\\\activate.bat\" \"python -m pytest tests/ --cov=lambda --cov=batch --cov-report=term-missing --cov-fail-under=80\"",
+    "build": "npm run clear && npm run install:python && npm run lint:python",
+    "build:full": "npm run clear && npm run install:python && npm run lint:python && npm run test:coverage-fail",
+    "deploy": "serverless deploy --force",
+    "deploy:dev": "serverless deploy --stage dev",
+    "deploy:prod": "serverless deploy --stage prod",
+    "remove": "serverless remove",
+    "logs": "serverless logs -f cnabProcessor -t",
+    "info": "serverless info",
+    "deploy:doctor": "serverless doctor"
+  },
+  "devDependencies": {
+    "cross-env": "^7.0.3",
+    "serverless": "^3.38.0",
+    "serverless-plugin-resource-tagging": "^1.2.0",
+    "serverless-plugin-tracing": "^2.0.0",
+    "serverless-python-requirements": "^6.0.0"
+  }
+}

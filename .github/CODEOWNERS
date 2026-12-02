@@ -1,0 +1,7 @@
+@nio-internet/github_operacoes
+/.github/ISSUE_TEMPLATE/** @nio-internet/github_sustain_plat
+/.github/workflows/** @nio-internet/github_sustain_plat
+/.github/CODEOWNERS @nio-internet/github_sustain_plat
+/.github/PULL_REQUEST_TEMPLATE.md @nio-internet/github_sustain_plat
+.pre-commit-config.yaml @nio-internet/github_sustain_plat
+catalog-info.yaml @nio-internet/github_sustain_plat
