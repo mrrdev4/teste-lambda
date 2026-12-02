@@ -58,7 +58,7 @@ jobs:
     needs: [validate, sonar]
     if: ${{ needs.validate.result == 'success' && (needs.validate.outputs.should_run_sonar != 'true' || needs.sonar.result == 'success') }}
     secrets: inherit # pragma: allowlist secret
-    uses: mrrdev4/public-shared-workflows/.github/workflows/build-docker.yml@feature/aws-lambda
+    uses: mrrdev4/public-shared-workflows/.github/workflows/build-aws-lambda.yml@feature/aws-lambda
     with:
       deploy_type_image: false
       deploy_type_zip: true
