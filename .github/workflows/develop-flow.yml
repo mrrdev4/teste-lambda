@@ -60,8 +60,8 @@ jobs:
     secrets: inherit # pragma: allowlist secret
     uses: mrrdev4/public-shared-workflows/.github/workflows/build-aws-lambda.yml@feature/aws-lambda
     with:
-      deploy_type_image: false
-      deploy_type_zip: true
+      deploy_type_image: true
+      deploy_type_zip: false
       runs_on: '["ubuntu-latest"]'
       dockerfile: "./batch/Dockerfile"
       context: "."
@@ -79,7 +79,7 @@ jobs:
       value_files: "./helm/values_dev.yaml"
       namespace: "hub-bolecode-batch-prepare-dev-hml"
       image_ref: ${{ needs.build.outputs.image_by_digest }}
-      validate_image: true
+      validate_image: false
       atomic: true
     secrets: # pragma: allowlist secret
       OC_TOKEN: ${{ secrets.OC_TOKEN_DEV }}
