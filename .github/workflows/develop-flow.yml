@@ -61,6 +61,7 @@ jobs:
     uses: mrrdev4/public-shared-workflows/.github/workflows/build-docker.yml@main
     with:
       push_to_nexus: false
+      inputs.push_to_gcp: true
       runs_on: '["ubuntu-latest"]'
       dockerfile: "./batch/Dockerfile"
       context: "."
