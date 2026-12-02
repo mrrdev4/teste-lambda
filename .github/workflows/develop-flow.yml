@@ -65,7 +65,6 @@ jobs:
       runs_on: '["ubuntu-latest"]'
       dockerfile: "./batch/Dockerfile"
       context: "."
-      registry_repo: "hub-bolecode-batch-prepare"
 
   deploy_dev:
     name: Deploy Dev ⛵
