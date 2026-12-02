@@ -60,8 +60,8 @@ jobs:
     secrets: inherit # pragma: allowlist secret
     uses: mrrdev4/public-shared-workflows/.github/workflows/build-docker.yml@main
     with:
-      push_to_nexus: false
-      push_to_gcp: true
+      deploy_type_image: false
+      deploy_type_zip: true
       runs_on: '["ubuntu-latest"]'
       dockerfile: "./batch/Dockerfile"
       context: "."
