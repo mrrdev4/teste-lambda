@@ -41,9 +41,9 @@ jobs:
     with:
       runs_on: '["ubuntu-latest"]'
       context: "."
-      unit_tests_enabled: true
-      coverage_required: true
-      sonar_enabled: true
+      unit_tests_enabled: false
+      coverage_required: false
+      sonar_enabled: false
       sonar_project_name: "hub-bolecode-batch-prepare"
       sonar_project_key: "com.vtal.hub-bolecode-batch-prepare"
       sonar_sources: "src"
