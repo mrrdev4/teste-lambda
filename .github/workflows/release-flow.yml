@@ -28,7 +28,7 @@ jobs:
     uses: mrrdev4/public-shared-workflows/.github/workflows/check-rules.yml@main
     secrets: inherit # pragma: allowlist secret
     with:
-      runs_on: '["self-hosted","dev"]'
+      runs_on: '["self-hosted","floci"]'
       trigger_event_name: ${{ github.event_name }}
       push_created: ${{ (github.event_name == 'push' && github.event.created) || false }}
       main_branch: "main"
@@ -46,7 +46,7 @@ jobs:
     secrets: inherit # pragma: allowlist secret
     uses: mrrdev4/public-shared-workflows/.github/workflows/sonar-python.yml@main
     with:
-      runs_on: '["self-hosted","dev"]'
+      runs_on: '["self-hosted","floci"]'
       context: "."
       python-version: "3.12"
       unit_tests_enabled: true
@@ -74,7 +74,7 @@ jobs:
     secrets: inherit # pragma: allowlist secret
     uses: mrrdev4/public-shared-workflows/.github/workflows/releaseflow-aws-lambda.yml@feature/aws-lambda
     with:
-      runs_on: '["self-hosted","dev"]'
+      runs_on: '["self-hosted","floci"]'
       trigger_event_name: ${{ github.event_name }}
       main_branch: "main"
       release_prefix: "release/"
