@@ -52,7 +52,6 @@ jobs:
       sonar_exclusions: ".venv/**,venv/**,dist/**,build/**,**/__pycache__/**"
       sonar_coverage: "coverage.xml"
 
-
   build:
     name: Build & Push ♻️
     needs: [validate, sonar]
@@ -62,7 +61,7 @@ jobs:
     with:
       deploy_type_image: false
       deploy_type_zip: true
-      lambda_runtime: node
+      lambda_runtime: python
       runs_on: '["ubuntu-latest"]'
       dockerfile: "./batch/Dockerfile"
       context: "."
@@ -71,22 +70,24 @@ jobs:
     name: Deploy Dev ⛵
     needs: [validate, build]
     if: ${{ needs.validate.result == 'success' && needs.build.result == 'success' }}
-    uses: mrrdev4/public-shared-workflows/.github/workflows/deploy-helm-openshift.yml@main
+    secrets: inherit # pragma: allowlist secret
+    uses: mrrdev4/public-shared-workflows/.github/workflows/deploy-aws-lambda.yml@feature/aws-lambda
     with:
-      runs_on: '["ubuntu-latest"]'
-      environment: "Dev"
-      chart: "./helm"
-      release: "hub-bolecode-batch-prepare"
-      value_files: "./helm/values_dev.yaml"
-      namespace: "hub-bolecode-batch-prepare-dev-hml"
-      image_ref: ${{ needs.build.outputs.image_by_digest }}
-      validate_image: true
-      atomic: true
-    secrets: # pragma: allowlist secret
-      OC_TOKEN: ${{ secrets.OC_TOKEN_DEV }}
-      OC_SERVER: ${{ secrets.OC_SERVER_DEV }}
-      NEXUS_PASS: ${{ secrets.NEXUS_PASS }}
-      NEXUS_USER: ${{ secrets.NEXUS_USER }}
+      runs_on: '["self-hosted", "floci"]' # confirme se o runner na server1 tem a label "floci"
+      environment: "dev"
+      aws_endpoint_url: "http://192.168.25.152:4566"
+      lambda_name: "minha-lambda"
+      lambda_env: "dev"
+      lambda_region: "us-east-1"
+      deploy_type_image: false
+      deploy_type_zip: true
+      s3_bucket_prefix: "meu-prefixo"
+      zip_package: ${{ needs.build.outputs.zip_package }}
+      zip_version: ${{ needs.build.outputs.zip_version }}
+      zip_sha256: ${{ needs.build.outputs.zip_sha256 }}
+      zip_repo: ${{ needs.build.outputs.zip_repo }}
+      zip_location: ${{ needs.build.outputs.zip_location }}
+      zip_project: ${{ needs.build.outputs.zip_project }}
 
   summary:
     name: Summary 📜
@@ -110,4 +111,5 @@ jobs:
             fi
 
             echo "- deploy_dev: \`${{ needs.deploy_dev.result || 'skipped' }}\`"
+            echo "- lambda_version: \`${{ needs.deploy_dev.outputs.lambda_version || '<none>' }}\`"
           } >> "$GITHUB_STEP_SUMMARY"
