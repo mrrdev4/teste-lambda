@@ -25,7 +25,7 @@ jobs:
         github.event.created == true &&
         startsWith(github.ref_name, 'release/')
       ) }}
-    uses: V-tal/shared-workflows/.github/workflows/check-rules.yml@main
+    uses: mrrdev4/public-shared-workflows/.github/workflows/check-rules.yml@main
     secrets: inherit # pragma: allowlist secret
     with:
       runs_on: '["self-hosted","dev"]'
@@ -44,7 +44,7 @@ jobs:
     needs: [validate]
     if: ${{ needs.validate.result == 'success' && needs.validate.outputs.should_run_sonar == 'true' }}
     secrets: inherit # pragma: allowlist secret
-    uses: V-tal/shared-workflows/.github/workflows/sonar-python.yml@main
+    uses: mrrdev4/public-shared-workflows/.github/workflows/sonar-python.yml@main
     with:
       runs_on: '["self-hosted","dev"]'
       context: "."
@@ -72,7 +72,7 @@ jobs:
         )
       }}
     secrets: inherit # pragma: allowlist secret
-    uses: V-tal/shared-workflows/.github/workflows/releaseflow.yml@main
+    uses: mrrdev4/public-shared-workflows/.github/workflows/releaseflow-aws-lambda.yml@feature/aws-lambda
     with:
       runs_on: '["self-hosted","dev"]'
       trigger_event_name: ${{ github.event_name }}
