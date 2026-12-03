@@ -5,10 +5,6 @@ on:
     branches: ["feature/**", "bugfix/**", "hotfix/**"]
   workflow_dispatch: {}
 
-concurrency:
-  group: dev-${{ github.repository }}-${{ github.ref }}
-  cancel-in-progress: true
-
 permissions:
   contents: read
   actions: read
@@ -55,6 +51,10 @@ jobs:
   build:
     name: Build & Push ♻️
     needs: [validate, sonar]
+    # Build pode ser cancelado por um push mais novo na mesma branch
+    concurrency:
+      group: dev-build-${{ github.repository }}-${{ github.ref }}
+      cancel-in-progress: true
     if: ${{ needs.validate.result == 'success' && (needs.validate.outputs.should_run_sonar != 'true' || needs.sonar.result == 'success') }}
     secrets: inherit # pragma: allowlist secret
     uses: mrrdev4/public-shared-workflows/.github/workflows/build-aws-lambda.yml@feature/aws-lambda
@@ -69,6 +69,10 @@ jobs:
   deploy_dev:
     name: Deploy Dev ⛵
     needs: [validate, build]
+    # Deploy nunca é cancelado no meio: o próximo espera o atual terminar
+    concurrency:
+      group: dev-deploy-${{ github.repository }}-${{ github.ref }}
+      cancel-in-progress: false
     if: ${{ needs.validate.result == 'success' && needs.build.result == 'success' }}
     secrets: inherit # pragma: allowlist secret
     uses: mrrdev4/public-shared-workflows/.github/workflows/deploy-aws-lambda.yml@feature/aws-lambda
