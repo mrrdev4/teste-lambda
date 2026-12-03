@@ -1,5 +1,4 @@
 import pytest
-
 from arbor_utils import extract_arbor_info
 
 

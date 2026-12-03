@@ -1,0 +1,8 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ignorar pasta de testes"
+paths = [
+  '''^tests/''',
+]

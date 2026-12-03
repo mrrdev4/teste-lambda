@@ -11,7 +11,9 @@ def test_save_success(monkeypatch):
     with patch("save_to_dynamodb.boto3.resource", return_value=ddb):
         assert mod.save_to_dynamodb("D|1\n", "arbor/to_process/f.txt", "W") is True
     ddb.Table.assert_called_once_with("bolecode-batch-info-hom")
-    table.put_item.assert_called_once_with(Item={"token": "f.txt", "when": "W", "rows": 1})
+    table.put_item.assert_called_once_with(
+        Item={"token": "f.txt", "when": "W", "rows": 1}
+    )
 
 
 def test_save_default_env(monkeypatch):

@@ -115,4 +115,3 @@ As seguintes mudanças, mesmo geradas por IA e aprovadas pelos loops adversariai
 - Abrir PRs em `main`, `homolog`, `homolog2` sem instrução explícita do dev
 - Inventar métricas ou resultados de testes
 - Expor PII ou credenciais em logs
-

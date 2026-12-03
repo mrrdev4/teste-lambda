@@ -6,9 +6,14 @@ import hub_update_tables as hut
 
 def _content(**over):
     base = {
-        "token": "tok", "id_faturamento": "123", "numero_documento_cliente": "doc",
-        "item_boleto": "00001500#x&y", "dt_expiracao": "20250110120000", "validade": "5",
-        "request_row": "R", "cnab_row": "C",
+        "token": "tok",
+        "id_faturamento": "123",
+        "numero_documento_cliente": "doc",
+        "item_boleto": "00001500#x&y",
+        "dt_expiracao": "20250110120000",
+        "validade": "5",
+        "request_row": "R",
+        "cnab_row": "C",
     }
     base.update(over)
     return base
@@ -26,7 +31,9 @@ def test_iso():
 
 
 def test_parse_dt_valid_and_invalid():
-    assert hut._parse_dt_yyyymmddhhmmss("20250110120000") == datetime(2025, 1, 10, 12, 0, 0)
+    assert hut._parse_dt_yyyymmddhhmmss("20250110120000") == datetime(
+        2025, 1, 10, 12, 0, 0
+    )
     assert isinstance(hut._parse_dt_yyyymmddhhmmss("bad"), datetime)
 
 

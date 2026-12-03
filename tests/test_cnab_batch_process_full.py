@@ -2,9 +2,8 @@ import os
 import runpy
 from unittest.mock import MagicMock, patch
 
-import pytest
-
 import cnab_batch_process as proc
+import pytest
 
 ITEMS = [{"token": "t"}]
 
@@ -34,12 +33,17 @@ def _s3(content: bytes):
 
 
 def _run(s3, **patches):
-    with patch("cnab_batch_process.boto3.client", return_value=s3), \
-         patch("cnab_batch_process.save_to_dynamodb") as save_ddb, \
-         patch("cnab_batch_process.generate_cnab_240", return_value=("CNAB", ITEMS)) as gen, \
-         patch("cnab_batch_process.save_hub_tables_batch") as save_hub, \
-         patch("cnab_batch_process.os.listdir", return_value=patches.get("listing", [])), \
-         patch("cnab_batch_process.os.unlink", side_effect=patches.get("unlink")) as unlink:
+    with patch("cnab_batch_process.boto3.client", return_value=s3), patch(
+        "cnab_batch_process.save_to_dynamodb"
+    ) as save_ddb, patch(
+        "cnab_batch_process.generate_cnab_240", return_value=("CNAB", ITEMS)
+    ) as gen, patch(
+        "cnab_batch_process.save_hub_tables_batch"
+    ) as save_hub, patch(
+        "cnab_batch_process.os.listdir", return_value=patches.get("listing", [])
+    ), patch(
+        "cnab_batch_process.os.unlink", side_effect=patches.get("unlink")
+    ) as unlink:
         with pytest.raises(SystemExit) as exc:
             proc.main()
     return exc.value.code, save_ddb, gen, save_hub, unlink
@@ -47,7 +51,10 @@ def _run(s3, **patches):
 
 def test_iso():
     from datetime import datetime
-    assert proc._iso(datetime(2025, 1, 2, 3, 4, 5, 678000)) == "2025-01-02T03:04:05.678Z"
+
+    assert (
+        proc._iso(datetime(2025, 1, 2, 3, 4, 5, 678000)) == "2025-01-02T03:04:05.678Z"
+    )
 
 
 def test_missing_env(monkeypatch):
@@ -65,13 +72,19 @@ def test_success_flow(env, tmp):
     assert code == 0
     assert save_ddb.call_args.args[0] == "conteúdo"
     up = s3.upload_file.call_args
-    assert up.args[1] == "bkt" and up.args[2].startswith("esales/remessa/CNAB_240_file_")
+    assert up.args[1] == "bkt" and up.args[2].startswith(
+        "esales/remessa/CNAB_240_file_"
+    )
     assert up.kwargs["ExtraArgs"] == {"ContentType": "text/plain"}
     assert save_hub.call_args.args[0] == ITEMS and save_hub.call_args.args[1] == "file"
     s3.copy_object.assert_called_once_with(
         CopySource={"Bucket": "bkt", "Key": "arbor/to_process/file.txt"},
-        Bucket="bkt", Key="arbor/processed/file.txt")
-    s3.delete_object.assert_called_once_with(Bucket="bkt", Key="arbor/to_process/file.txt")
+        Bucket="bkt",
+        Key="arbor/processed/file.txt",
+    )
+    s3.delete_object.assert_called_once_with(
+        Bucket="bkt", Key="arbor/to_process/file.txt"
+    )
 
 
 def test_latin1_fallback(env, tmp):
@@ -99,7 +112,9 @@ def test_cleanup_ignores_unlink_errors(env, tmp):
 def test_script_entrypoint(monkeypatch):
     monkeypatch.delenv("S3_BUCKET", raising=False)
     monkeypatch.delenv("S3_KEY", raising=False)
-    path = os.path.join(os.path.dirname(__file__), "..", "batch", "cnab_batch_process.py")
+    path = os.path.join(
+        os.path.dirname(__file__), "..", "batch", "cnab_batch_process.py"
+    )
     with patch("os.listdir", return_value=[]):
         with pytest.raises(SystemExit) as exc:
             runpy.run_path(path, run_name="__main__")

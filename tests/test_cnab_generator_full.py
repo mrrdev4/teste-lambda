@@ -1,9 +1,10 @@
+import cnab_generator as g
 import pytest
 
-import cnab_generator as g
-
-LINE = ("D|ARBOR|SEU123|acc|inv|ext|João da Silva|123.456.789-00|SP|São Paulo|01310100|"
-        "Av. Paulista|Bela Vista|1000|00001500#x|20250110120000|5|desc")
+LINE = (
+    "D|ARBOR|SEU123|acc|inv|ext|João da Silva|123.456.789-00|SP|São Paulo|01310100|"
+    "Av. Paulista|Bela Vista|1000|00001500#x|20250110120000|5|desc"
+)
 
 
 def test_only_numbers_and_doc():
@@ -49,8 +50,12 @@ def test_headers_trailers_have_240_chars():
 def test_segments():
     p = g.build_segmento_p(1, "SEU", "NOSSO", "20250110", "1500")
     assert len(p) == 240
-    q_cpf = g.build_segmento_q(2, "João", "123.456.789-00", "Rua A, 1", "Centro", "01310-100", "SP", "SP")
-    q_cnpj = g.build_segmento_q(2, "Empresa", "12.345.678/0001-90", None, None, "01310100", None, None)
+    q_cpf = g.build_segmento_q(
+        2, "João", "123.456.789-00", "Rua A, 1", "Centro", "01310-100", "SP", "SP"
+    )
+    q_cnpj = g.build_segmento_q(
+        2, "Empresa", "12.345.678/0001-90", None, None, "01310100", None, None
+    )
     assert len(q_cpf) == 240 and len(q_cnpj) == 240
     y = g.build_segmento_y03(3, "5", "key", "txid")
     assert len(y) == 240
@@ -75,9 +80,13 @@ def test_parse_split_content_without_number():
 
 
 def test_generate_cnab_240():
-    content, transact = g.generate_cnab_240(LINE, "2025-01-10T12:00:00.000Z", {"AGENCIA": "1234"})
+    content, transact = g.generate_cnab_240(
+        LINE, "2025-01-10T12:00:00.000Z", {"AGENCIA": "1234"}
+    )
     lines = content.split("\n")
-    assert len(lines) == 7  # header arq, header lote, P, Q, Y03, trailer lote, trailer arq
+    assert (
+        len(lines) == 7
+    )  # header arq, header lote, P, Q, Y03, trailer lote, trailer arq
     assert all(len(ln) == 240 for ln in lines)
     assert len(transact) == 1
     assert transact[0]["cnab_row"].count("\n") == 2

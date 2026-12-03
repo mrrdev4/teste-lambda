@@ -1,13 +1,22 @@
-import pytest
+import os
+import sys
 from datetime import datetime
 from unittest.mock import patch
-import sys
-import os
-sys.path.append(os.path.join(os.path.dirname(__file__), '..', 'batch'))
+
+import pytest
+
+sys.path.append(os.path.join(os.path.dirname(__file__), "..", "batch"))
 from cnab_generator import (
-    only_numbers,doc, pad_left, pad_right, to_DDMMAAAA, 
-    money15_from_cents, hoje_DDMMAAAA, generate_cnab_240
+    doc,
+    generate_cnab_240,
+    hoje_DDMMAAAA,
+    money15_from_cents,
+    only_numbers,
+    pad_left,
+    pad_right,
+    to_DDMMAAAA,
 )
+
 
 class TestCnabGeneratorUtils:
     """Testes para funções utilitárias do gerador CNAB"""
@@ -19,7 +28,7 @@ class TestCnabGeneratorUtils:
         assert only_numbers("123.456,78") == "12345678"
         assert only_numbers("") == ""
         assert only_numbers("000123") == "000123"
-    
+
     def test_doc(self):
         assert doc("123.456.789-01") == "12345678901"
         assert doc("AB12CD34") == "AB12CD34"
@@ -55,7 +64,7 @@ class TestCnabGeneratorUtils:
         assert money15_from_cents("") == "000000000000000"
         assert money15_from_cents("0") == "000000000000000"
 
-    @patch('cnab_generator.datetime')
+    @patch("cnab_generator.datetime")
     def test_hoje_DDMMAAAA(self, mock_datetime):
         """Teste da função hoje_DDMMAAAA"""
         mock_datetime.now.return_value.day = 15
@@ -64,8 +73,10 @@ class TestCnabGeneratorUtils:
         result = hoje_DDMMAAAA()
         assert result == "15032024"
 
+
 class TestCnabGenerator:
     """Testes para o gerador CNAB 240"""
+
     @pytest.fixture
     def sample_input_data(self):
         """Dados de entrada de exemplo para testes"""
@@ -83,7 +94,7 @@ class TestCnabGenerator:
         result = generate_cnab_240(sample_input_data)
         assert isinstance(result, str)
         assert len(result) > 0
-        lines = result.strip().split('\n')
+        lines = result.strip().split("\n")
         assert len(lines) >= 2
         for line in lines:
             if line.strip():
@@ -92,7 +103,7 @@ class TestCnabGenerator:
     def test_generate_cnab_240_header_structure(self, sample_input_data):
         """Teste da estrutura do header do arquivo CNAB"""
         result = generate_cnab_240(sample_input_data)
-        lines = result.strip().split('\n')
+        lines = result.strip().split("\n")
         header = lines[0]
         assert header[0:3] == "033"
         assert header[3:7] == "0000"
@@ -102,7 +113,7 @@ class TestCnabGenerator:
         """Teste com entrada vazia"""
         result = generate_cnab_240("")
         assert isinstance(result, str)
-        lines = result.strip().split('\n')
+        lines = result.strip().split("\n")
         assert len(lines) >= 2
 
     def test_generate_cnab_240_special_characters(self):
@@ -114,40 +125,40 @@ class TestCnabGenerator:
         """
         result = generate_cnab_240(input_with_special_chars)
         assert isinstance(result, str)
-        lines = result.strip().split('\n')
+        lines = result.strip().split("\n")
         for line in lines:
             if line.strip():
                 assert len(line) == 240
 
-    @patch('cnab_generator.datetime')
+    @patch("cnab_generator.datetime")
     def test_generate_cnab_240_date_handling(self, mock_datetime, sample_input_data):
         """Teste do tratamento de datas no CNAB"""
         mock_datetime.now.return_value.day = 25
         mock_datetime.now.return_value.month = 12
         mock_datetime.now.return_value.year = 2024
         result = generate_cnab_240(sample_input_data)
-        lines = result.strip().split('\n')
+        lines = result.strip().split("\n")
         header = lines[0]
         date_field = header[143:151]
         assert date_field == "25122024"
-        
+
     def test_generate_cnab_240_multiple_records(self):
         """Teste com múltiplos registros"""
         multiple_records_input = """
         Registro 1:
         Nome: João Silva
         Valor: 1000.00
-        
+
         Registro 2:
         Nome: Maria Santos
         Valor: 2000.00
-        
+
         Registro 3:
         Nome: Pedro Oliveira
         Valor: 1500.00
         """
         result = generate_cnab_240(multiple_records_input)
-        lines = result.strip().split('\n')
+        lines = result.strip().split("\n")
         assert len(lines) >= 3
         for line in lines:
             if line.strip():
@@ -163,7 +174,7 @@ class TestCnabGenerator:
         """
         result = generate_cnab_240(numeric_input)
         assert isinstance(result, str)
-        lines = result.strip().split('\n')
+        lines = result.strip().split("\n")
         assert len(lines) >= 2
         for line in lines:
             if line.strip():
@@ -173,7 +184,7 @@ class TestCnabGenerator:
         """Teste de consistência - mesma entrada deve gerar mesmo resultado"""
         result1 = generate_cnab_240(sample_input_data)
         result2 = generate_cnab_240(sample_input_data)
-        lines1 = result1.strip().split('\n')
-        lines2 = result2.strip().split('\n')
+        lines1 = result1.strip().split("\n")
+        lines2 = result2.strip().split("\n")
         assert len(lines1) == len(lines2)
         assert lines1[0][:10] == lines2[0][:10]

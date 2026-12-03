@@ -5,7 +5,16 @@ from unittest.mock import MagicMock, patch
 
 import cnab_batch_trigger as trg
 
-EVENT = {"Records": [{"s3": {"bucket": {"name": "bkt"}, "object": {"key": "arbor/to_process/a%20b.txt"}}}]}
+EVENT = {
+    "Records": [
+        {
+            "s3": {
+                "bucket": {"name": "bkt"},
+                "object": {"key": "arbor/to_process/a%20b.txt"},
+            }
+        }
+    ]
+}
 
 
 def test_handler_success(monkeypatch):
@@ -17,11 +26,18 @@ def test_handler_success(monkeypatch):
     with patch("cnab_batch_trigger.boto3.client", return_value=client):
         out = trg.lambda_handler(EVENT, None)
     res = json.loads(out["body"])["results"][0]
-    assert res["status"] == "submitted" and res["file"] == "s3://bkt/arbor/to_process/a b.txt"
+    assert (
+        res["status"] == "submitted"
+        and res["file"] == "s3://bkt/arbor/to_process/a b.txt"
+    )
     kw = client.submit_job.call_args.kwargs
     assert kw["jobQueue"] == "q" and kw["jobDefinition"] == "d"
     env = {e["name"]: e["value"] for e in kw["containerOverrides"]["environment"]}
-    assert env == {"S3_BUCKET": "bkt", "S3_KEY": "arbor/to_process/a b.txt", "AWS_ENV": "hom"}
+    assert env == {
+        "S3_BUCKET": "bkt",
+        "S3_KEY": "arbor/to_process/a b.txt",
+        "AWS_ENV": "hom",
+    }
 
 
 def test_handler_defaults(monkeypatch):
@@ -46,7 +62,9 @@ def test_handler_failure():
 def test_main_block_debug_event(capsys):
     """O bloco __main__ (debug local) mocka boto3; o jobId resultante é um MagicMock, que json.dumps
     não serializa. Substituímos json.dumps apenas para exercitar o fluxo de debug."""
-    path = os.path.join(os.path.dirname(__file__), "..", "lambda", "cnab_batch_trigger.py")
+    path = os.path.join(
+        os.path.dirname(__file__), "..", "lambda", "cnab_batch_trigger.py"
+    )
     with patch("json.dumps", return_value="{}"):
         runpy.run_path(path, run_name="__main__")
     assert "Resultado" in capsys.readouterr().out
