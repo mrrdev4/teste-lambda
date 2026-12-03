@@ -59,8 +59,8 @@ jobs:
     secrets: inherit # pragma: allowlist secret
     uses: mrrdev4/public-shared-workflows/.github/workflows/build-aws-lambda.yml@feature/aws-lambda
     with:
-      deploy_type_image: false
-      deploy_type_zip: true
+      deploy_type_image: true
+      deploy_type_zip: false
       lambda_runtime: python
       runs_on: '["ubuntu-latest"]'
       dockerfile: "./batch/Dockerfile"
@@ -73,7 +73,7 @@ jobs:
     secrets: inherit # pragma: allowlist secret
     uses: mrrdev4/public-shared-workflows/.github/workflows/deploy-aws-lambda.yml@feature/aws-lambda
     with:
-      runs_on: '["self-hosted", "floci"]' # confirme se o runner na server1 tem a label "floci"
+      runs_on: '["self-hosted", "floci"]'
       environment: "dev"
       aws_endpoint_url: "http://192.168.25.152:4566"
       lambda_name: "minha-lambda"
@@ -107,10 +107,13 @@ jobs:
             echo "- build: \`${{ needs.build.result || 'skipped' }}\`"
 
             IMAGE="${{ needs.build.outputs.image_by_digest }}"
+            ZIP_VER="${{ needs.build.outputs.zip_version }}"
             if [[ -n "${IMAGE}" ]]; then
               echo "- image: \`${IMAGE}\`"
+            elif [[ -n "${ZIP_VER}" ]]; then
+              echo "- zip: \`${{ needs.build.outputs.zip_package }}-${ZIP_VER}.zip\`"
             else
-              echo "- image: \`<none>\`"
+              echo "- artifact: \`<none>\`"
             fi
 
             echo "- deploy_dev: \`${{ needs.deploy_dev.result || 'skipped' }}\`"
