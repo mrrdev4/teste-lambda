@@ -84,7 +84,7 @@ jobs:
       s3_bucket_prefix: "meu-prefixo"
       ecr_repository: "minha-lambda"
       image_by_digest: ${{ needs.build.outputs.image_by_digest }}
-      image_tag: ${{ needs.build.outputs.image_tag }}
+      image_tag: ${{ needs.build.outputs.tag }}
       zip_package: ${{ needs.build.outputs.zip_package }}
       zip_version: ${{ needs.build.outputs.zip_version }}
       zip_sha256: ${{ needs.build.outputs.zip_sha256 }}
