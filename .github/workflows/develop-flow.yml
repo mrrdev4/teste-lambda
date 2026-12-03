@@ -62,7 +62,7 @@ jobs:
     with:
       deploy_type_image: false
       deploy_type_zip: true
-      lambda_runtime: python
+      lambda_runtime: node
       runs_on: '["ubuntu-latest"]'
       dockerfile: "./batch/Dockerfile"
       context: "."
