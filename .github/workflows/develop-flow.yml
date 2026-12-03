@@ -60,8 +60,9 @@ jobs:
     secrets: inherit # pragma: allowlist secret
     uses: mrrdev4/public-shared-workflows/.github/workflows/build-aws-lambda.yml@feature/aws-lambda
     with:
-      deploy_type_image: true
-      deploy_type_zip: false
+      deploy_type_image: false
+      deploy_type_zip: true
+      lambda_runtime: python
       runs_on: '["ubuntu-latest"]'
       dockerfile: "./batch/Dockerfile"
       context: "."
