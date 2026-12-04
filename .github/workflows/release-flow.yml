@@ -74,7 +74,8 @@ jobs:
     secrets: inherit # pragma: allowlist secret
     uses: mrrdev4/public-shared-workflows/.github/workflows/releaseflow-aws-lambda.yml@feature/aws-lambda
     with:
-      runs_on: '["self-hosted","floci"]'
+      runs_on: '["ubuntu-latest"]'
+      runs_on_floci: '["self-hosted","floci"]'
       trigger_event_name: ${{ github.event_name }}
       main_branch: "main"
       release_prefix: "release/"
