@@ -82,6 +82,8 @@ jobs:
       # ---- Artefato (mesmo build do develop-flow: a release promove o artefato da PR) ----
       deploy_type_image: false
       deploy_type_zip: true
+      lambda_runtime: python
+      lambda_region: "us-east-1"
       dockerfile: "./batch/Dockerfile"
       context: "."
 
