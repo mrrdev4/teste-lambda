@@ -28,7 +28,7 @@ jobs:
     uses: mrrdev4/public-shared-workflows/.github/workflows/check-rules.yml@main
     secrets: inherit # pragma: allowlist secret
     with:
-      runs_on: '["self-hosted","dev"]'
+      runs_on: '["self-hosted","floci"]'
       trigger_event_name: ${{ github.event_name }}
       push_created: ${{ (github.event_name == 'push' && github.event.created) || false }}
       main_branch: "main"
@@ -46,7 +46,7 @@ jobs:
     secrets: inherit # pragma: allowlist secret
     uses: mrrdev4/public-shared-workflows/.github/workflows/sonar-python.yml@main
     with:
-      runs_on: '["self-hosted","dev"]'
+      runs_on: '["self-hosted","floci"]'
       context: "."
       python-version: "3.12"
       unit_tests_enabled: true
@@ -74,21 +74,40 @@ jobs:
     secrets: inherit # pragma: allowlist secret
     uses: mrrdev4/public-shared-workflows/.github/workflows/releaseflow-aws-lambda.yml@feature/aws-lambda
     with:
-      runs_on: '["self-hosted","dev"]'
+      runs_on: '["ubuntu-latest"]'
+      runs_on_floci: '["self-hosted","floci"]'
       trigger_event_name: ${{ github.event_name }}
       main_branch: "main"
       release_prefix: "release/"
-      registry_repo: "hub-bolecode-batch-prepare"
-      release_name: "hub-bolecode-batch-prepare"
-      dockerfile: "Dockerfile"
+
+      # ---- Artefato (mesmo build do develop-flow: a release promove o artefato da PR) ----
+      deploy_type_image: false
+      deploy_type_zip: true
+      lambda_runtime: python
+      dockerfile: "./batch/Dockerfile"
       context: "."
-      insecure_registry: true
-      chart: "./helm"
-      namespace_ti:  "hub-bolecode-batch-prepare-ti-qa"
-      namespace_trg: "hub-bolecode-batch-prepare-trg-qa"
-      namespace_prd: "hub-bolecode-batch-prepare-prod"
-      value_files_ti:  "./helm/values_ti.yaml"
-      value_files_trg: "./helm/values_trg.yaml"
-      value_files_prd: "./helm/values_prd.yaml"
-      atomic: true
-      validate_image: true
+
+      # ---- Lambda / AWS ----
+      lambda_name: "hub-bolecode-batch-prepare"      # função final: <lambda_name>-<lambda_env_*>
+      ecr_repository: "hub-bolecode-batch-prepare"   # precisa existir em cada região
+      lambda_alias: "latest"
+      update_alias: true
+
+      # ---- Ambientes (GitHub Environments) ----
+      enable_deploy_dev: "false"
+      enable_deploy_ti: "true"
+      enable_deploy_trg: "true"
+      enable_deploy_prd: "true"
+
+      environment_ti: "Ti"
+      environment_trg: "Trg"
+      environment_prd: "Prd"
+
+      lambda_env_ti: "hom"
+      lambda_env_trg: "hom2"
+      lambda_env_prd: "prod"
+
+      region_ti: "us-east-1"
+      region_trg: "us-west-1"
+      region_prd: "sa-east-1"
+      region_dr: "us-west-2"
