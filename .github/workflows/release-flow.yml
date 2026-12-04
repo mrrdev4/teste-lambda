@@ -80,8 +80,8 @@ jobs:
       release_prefix: "release/"
 
       # ---- Artefato (mesmo build do develop-flow: a release promove o artefato da PR) ----
-      deploy_type_image: true
-      deploy_type_zip: false
+      deploy_type_image: false
+      deploy_type_zip: true
       dockerfile: "./batch/Dockerfile"
       context: "."
 
@@ -96,17 +96,14 @@ jobs:
       enable_deploy_ti: "true"
       enable_deploy_trg: "true"
       enable_deploy_prd: "true"
-      enable_deploy_dr: "false"
 
       environment_ti: "Ti"
       environment_trg: "Trg"
       environment_prd: "Prd"
-      environment_dr: "Dr"
 
       lambda_env_ti: "hom"
       lambda_env_trg: "hom2"
       lambda_env_prd: "prod"
-      lambda_env_dr: "dr"
 
       region_ti: "us-east-1"
       region_trg: "us-west-1"

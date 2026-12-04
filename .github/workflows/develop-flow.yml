@@ -83,8 +83,8 @@ jobs:
       lambda_name: "minha-lambda"
       lambda_env: "dev"
       lambda_region: "us-east-1"
-      deploy_type_image: true
-      deploy_type_zip: false
+      deploy_type_image: false
+      deploy_type_zip: true
       s3_bucket_prefix: "meu-prefixo"
       ecr_repository: "minha-lambda"
       image_by_digest: ${{ needs.build.outputs.image_by_digest }}
